@@ -1,0 +1,36 @@
+/* Keep viva questions yellow and answers green in both reading modes. */
+.ml-viva-qa .callout[data-callout="warning"] {
+  --callout-color: 183, 133, 0;
+  --callout-icon: lucide-circle-help;
+  border-left: 3px solid rgb(var(--callout-color));
+}
+
+.ml-viva-qa .callout[data-callout="warning"] .callout-title {
+  display: none;
+}
+
+.ml-viva-qa .callout[data-callout="tip"] {
+  --callout-color: 39, 139, 81;
+  --callout-icon: lucide-message-circle;
+  border-left: 3px solid rgb(var(--callout-color));
+}
+
+.theme-dark .ml-viva-qa .callout[data-callout="warning"] {
+  --callout-color: 246, 207, 80;
+}
+
+.theme-dark .ml-viva-qa .callout[data-callout="tip"] {
+  --callout-color: 100, 207, 141;
+}
+
+@media print {
+  .ml-viva-qa .callout {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    break-inside: avoid;
+  }
+
+  .ml-viva-qa .callout[data-callout="warning"] {
+    break-after: avoid;
+  }
+}
