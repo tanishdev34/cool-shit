@@ -4,7 +4,7 @@ cssclasses: [ml-viva-qa]
 ---
 # ML Viva Questions
 
-Use these as spoken answers. Start with the first sentence, then explain how it works or give the example if your examiner asks a follow-up.
+Say the short answer first. Use the example to explain it in your own words or to answer a follow-up.
 
 ## Jump to an assignment
 
@@ -20,79 +20,105 @@ Use these as spoken answers. Start with the first sentence, then explain how it 
 > **1. How does Naive Bayes make a prediction? What makes it “naive”?**
 
 > [!TIP] Answer
-> “I start with how common each class is, which is the prior. For each class, I combine that prior with how likely the observed feature values are in that class. The naive assumption is that the features are independent **given the class**, so I can multiply their individual likelihoods. In code we usually add log probabilities for numerical stability and choose the class with the highest score.”
+> “Naive Bayes asks which class makes the evidence most likely. I start with how common each class is, then combine that with how likely each feature is in that class. The shortcut is to treat the features as independent once I know the class.”
+>
+> **Example.** Think of a spam filter. If “free” and “prize” both occur often in spam, seeing both pushes the prediction toward spam. The model combines their evidence separately even if the words often appear together.
 
 > [!WARNING]
 > **2. What is the difference between Gaussian, Multinomial and Bernoulli Naive Bayes?**
 
 > [!TIP] Answer
-> “I use Gaussian NB for continuous measurements, like petal length. It estimates a mean and variance for each feature in each class. Multinomial NB uses nonnegative counts or count-like values, such as how many times words occur. Bernoulli NB uses binary features and models both presence and absence. I choose based on what a feature value represents.”
+> “Gaussian NB is for measurements, Multinomial NB is for counts, and Bernoulli NB is for yes-or-no features.”
+>
+> **Example.** A flower's petal length of 4.8 cm is a measurement. Seeing “free” three times is a count. Recording only whether “free” appeared gives 1 or 0, which is a Bernoulli feature. Bernoulli can learn from absence too.
 
 > [!WARNING]
 > **3. How did you prepare the features for the three variants?**
 
 > [!TIP] Answer
-> “In my assignment I standardized the Gaussian inputs. Multinomial used the raw nonnegative features because standardization would introduce negatives. For Bernoulli I used Min-Max scaling and a threshold of 0.3 for breast cancer. The reported Iris run used `binarize=None`, which skips thresholding. To use the usual Bernoulli interpretation on new data, I would give it actual binary inputs or set an explicit threshold.”
+> “I standardized continuous inputs for Gaussian NB. I kept the Multinomial features nonnegative. For Bernoulli, I scaled values to a common range so I could threshold them into zeros and ones.”
+>
+> **Example.** If a scaled value is 0.8 and the threshold is 0.3, it becomes 1. A value of 0.2 becomes 0. Our Iris run used `binarize=None`, which skips that conversion even though binary inputs are the usual setup.
 
 > [!WARNING]
 > **4. What do `alpha` and `var_smoothing` control?**
 
 > [!TIP] Answer
-> “`alpha` adds pseudocounts in Multinomial or Bernoulli NB, so an event the model never saw does not get probability zero. Too much smoothing makes real frequency differences less noticeable. Gaussian NB instead uses `var_smoothing` to add a small amount to the variance estimates so nearly constant features do not produce unstable likelihoods.”
+> “Both keep the model from becoming too certain because of limited data. `alpha` helps with events the model rarely sees. `var_smoothing` helps Gaussian NB when the observed values barely vary.”
+>
+> **Example.** If “coupon” never occurred in the training spam messages, adding a small imaginary count prevents the model from assigning it zero probability. If every training flower in a class had almost the same petal width, smoothing gives the estimated variance a small cushion.
 
 > [!WARNING]
 > **5. How does a decision tree choose its next split?**
 
 > [!TIP] Answer
-> “The tree tries splitting on a feature and threshold, for example petal width below a certain value. For each candidate it compares the parent impurity with the weighted impurity of the two children. It takes the split with the greatest improvement among the candidates it evaluated. A leaf predicts the most common class among the training rows that reach it.”
+> “A decision tree tries yes-or-no questions and chooses one that makes the resulting groups as pure as possible. A pure group is mostly or entirely one class.”
+>
+> **Example.** Suppose 5 cats and 5 dogs are mixed together. A split that puts all 5 cats on one side and all 5 dogs on the other is better than a split that leaves cats and dogs mixed on both sides. At a leaf, the tree predicts its most common class.
 
 > [!WARNING]
 > **6. What is the difference between Gini and entropy? What is information gain?**
 
 > [!TIP] Answer
-> “Both tell me how mixed the classes in a node are. Gini is `1 − sum(p²)`, and entropy is `−sum(p log₂ p)`. Both are zero for a pure node. With entropy, information gain is the parent's entropy minus the sample-weighted entropy of its children. A larger gain means the split gave me purer groups.”
+> “Gini and entropy both measure how mixed a group is. Both are zero when all the samples belong to one class. Information gain is how much entropy decreases after a split, accounting for the size of each resulting group.”
+>
+> **Example.** A node with 5 cats and 5 dogs has Gini 0.5 and entropy 1 bit. If a split separates them perfectly, both children have zero impurity and the information gain is 1 bit.
 
 > [!WARNING]
 > **7. What do `max_depth`, `min_samples_split`, `min_samples_leaf` and `max_features` do?**
 
 > [!TIP] Answer
-> “`max_depth` limits how far the tree grows. `min_samples_split` controls whether a node has enough rows to even try a split. `min_samples_leaf` sets the minimum size each resulting leaf must have. `max_features` limits how many features are considered for each split. These settings can make the tree less sensitive to noise, but overly strict settings can make it underfit.”
+> “Depth limits how many questions can be asked in a row. Minimum split size controls whether a group is large enough to split. Minimum leaf size controls how small either resulting group can be. Maximum features controls how many columns the tree can consider at a split.”
+>
+> **Example.** If `min_samples_leaf=5`, a proposed split into groups of 19 and 1 is rejected. That stops the tree from making a rule just for the one unusual training row.
 
 > [!WARNING]
 > **8. When would you choose a decision tree over Naive Bayes? Does a tree need scaling?**
 
 > [!TIP] Answer
-> “I would use a tree when I want the model to learn feature interactions and show its decisions as readable rules. A tree uses thresholds on one feature at a time, so standardizing usually preserves the same possible splits. Naive Bayes is a fast baseline when the chosen feature representation suits its assumptions. A deep tree can overfit more easily, especially on a small dataset.”
+> “I choose a tree when I want rules I can read and explain. Naive Bayes is a fast starting point when the features fit one of its variants. Trees usually work on the original feature scale because they make yes-or-no comparisons.”
+>
+> **Example.** A tree might ask whether petal width is under 1 cm. Converting to millimeters gives the same split at 10 mm. Either rule sends exactly the same flowers down each branch.
 
 > [!WARNING]
 > **9. Why split and stratify before fitting a scaler or choosing parameters?**
 
 > [!TIP] Answer
-> “I used a stratified 80:20 split with seed 42. Stratification keeps the class proportions similar and the seed lets me repeat the split. I learn the scaler's statistics on training rows and reuse those statistics on test rows. During cross-validation, the same rule applies inside each fold, so I put the scaler and classifier in a pipeline.”
+> “I split first so the model learns without seeing the test data. Stratification keeps roughly the same class proportions in both sets. During cross-validation, a pipeline also keeps the scaler from learning from the held-out fold.”
+>
+> **Example.** If 20% of the data belong to a rare class, a stratified split aims for about 20% in both parts. I calculate the training mean once and use it to transform test values. Including test rows would let them influence the transformation.
 
 > [!WARNING]
 > **10. How did you tune the models? What would you do if the lab only asks for fixed settings?**
 
 > [!TIP] Answer
-> “I compared candidate settings using five-fold accuracy on the training set, then refitted the winner on all training rows and evaluated on the held-out set. For a short lab program I can directly use a known configuration, like Gaussian NB with `var_smoothing=1e-9` or the breast cancer Gini tree with `max_depth=4`. I state the data and split when reporting the score.”
+> “I tried several settings on five training folds. I chose the settings with the highest average validation accuracy, trained again on the full training set, and checked the test set at the end. If the lab only asks for fixed settings, I can use a known starting value directly.”
+>
+> **Example.** For a tree, try depths 2, 4 and 6. If depth 4 performs best across the training folds, fit that depth on all training rows. In our breast cancer example, `max_depth=4` is also a simple fixed Gini setting.
 
 > [!WARNING]
 > **11. How do you read a confusion matrix? Which error matters for breast cancer?**
 
 > [!TIP] Answer
-> “Rows are actual labels and columns are predictions, so the diagonal gives the correct counts. If I treat malignant as the positive class, actual malignant predicted benign is a false negative. I check the label mapping first because in scikit-learn's breast cancer dataset malignant is label 0. Malignant recall tells me how many malignant cases the model actually found.”
+> “Rows are actual classes and columns are predicted classes. The diagonal shows correct predictions. For breast cancer, I pay attention to actual malignant cases that were predicted benign.”
+>
+> **Example.** If the malignant row has 9 under malignant and 1 under benign, the model found 9 out of 10 cases and missed one. I check the label names because scikit-learn gives malignant the numeric label 0 in this dataset.
 
 > [!WARNING]
 > **12. Explain accuracy, precision, recall, F1 and weighted averaging.**
 
 > [!TIP] Answer
-> “Accuracy is the fraction of all predictions I got right. Precision asks how many predicted positives are actually positive, and recall asks how many actual positives I found. F1 is the harmonic mean of precision and recall. A weighted average weights each class by how many actual examples it has, so I still check individual class scores if one class is easy to miss.”
+> “Accuracy means how many total predictions were right. Precision asks how often a positive prediction was right. Recall asks how many of the actual positives were found. F1 balances precision and recall, and a weighted average gives larger classes more influence.”
+>
+> **Example.** If I flagged 10 cases and 8 were truly positive, precision is 8/10. If 12 cases were actually positive, recall is 8/12. F1 is about 0.73. With 30 correct predictions out of 40 total, accuracy is 0.75.
 
 > [!WARNING]
 > **13. What can you read from a decision tree diagram?**
 
 > [!TIP] Answer
-> “At a node I can read the feature and threshold, the impurity, the number of samples and the predicted class. Starting at the root, I follow the branch that matches each threshold until I reach a leaf. A deep tree with very small leaves can be fitting narrow cases, so I compare training and validation scores to check.”
+> “I follow the tree like a flowchart. At each box I check the feature and threshold, then follow the branch that applies. A leaf shows the predicted class. The sample count and impurity help me see how much data supports that rule.”
+>
+> **Example.** If the root asks “petal length ≤ 2.5 cm?” and my flower has a 2 cm petal, I take the yes branch. If it goes straight to a leaf labeled Setosa, that's my prediction.
 
 ## Assignment 2 — SVM, KNN, MLP and Random Forest
 
@@ -100,97 +126,129 @@ Use these as spoken answers. Start with the first sentence, then explain how it 
 > **1. What does an SVM do, and what are support vectors?**
 
 > [!TIP] Answer
-> “An SVM learns a decision boundary while trying to keep a wide gap between the classes. A soft-margin SVM allows some points inside the margin or on the wrong side. Support vectors are the training points with nonzero influence on the boundary. They're often the harder points near or inside the margin.”
+> “An SVM tries to draw a boundary with a wide gap between classes. The points that help pin down the boundary are called support vectors. A soft margin allows a few difficult points to violate the gap.”
+>
+> **Example.** Imagine dividing red and blue dots on paper with a ruler. The dots closest to the dividing line largely determine where the line can go. Moving a dot far from the line often changes nothing.
 
 > [!WARNING]
 > **2. What is a kernel function? Why use the kernel trick?**
 
 > [!TIP] Answer
-> “A kernel gives the inner product of two examples in a feature space. The trick is that I can calculate that inner product directly without constructing all those extra features. A linear boundary in the transformed space can look curved in the original inputs. The RBF kernel is an example where nearby points have higher similarity.”
+> “A kernel lets an SVM compare two points as if they had extra features, without constructing those features explicitly. That allows a simple boundary in the new feature space to act like a curved boundary in the original data.”
+>
+> **Example.** If red dots form a ring around blue dots, a straight line can't divide them. A feature based on distance from the center can separate the inner dots from the ring. This illustrates why a different feature space can help.
 
 > [!WARNING]
 > **3. How do linear, polynomial, RBF and sigmoid kernels differ?**
 
 > [!TIP] Answer
-> “Linear uses a dot product and gives a straight boundary in the original feature space. Polynomial introduces feature interactions controlled by its degree. RBF similarity decays with squared Euclidean distance, which lets the model learn flexible local boundaries. The sigmoid kernel applies a tanh-shaped transform to a scaled dot product. The best choice depends on the data and the settings.”
+> “The linear kernel is the plain dot product. The polynomial kernel can include interactions between features. RBF treats nearby points as more similar. The sigmoid kernel applies an S-shaped function to a scaled dot product.”
+>
+> **Example.** A straight dividing line might suit linear SVM. A polynomial can capture an effect involving the product of two measurements. RBF is useful when a small patch of points belongs to one class even though points farther away belong to another.
 
 > [!WARNING]
 > **4. What do `C` and `gamma` do in an RBF SVM?**
 
 > [!TIP] Answer
-> “`C` controls the penalty for violating the margin. Larger values make the model try harder to fit the training points. `gamma` controls how far the influence of an example reaches. Large gamma gives very local influence and can create a wiggly boundary. I usually scale first and start with `gamma="scale"`.”
+> “`C` controls how much the SVM penalizes margin violations. `gamma` controls how far a point's influence reaches in an RBF model. A large gamma makes that influence very local.”
+>
+> **Example.** One mislabeled dot inside a group might make a high-`C` model work hard to fit it. With high gamma the model can put a tiny island around it. A lower gamma makes each point affect a wider area and usually gives a smoother boundary.
 
 > [!WARNING]
 > **5. How does KNN classify a sample? How do you pick k?**
 
 > [!TIP] Answer
-> “I calculate distances from the new sample to the training points and let the closest k vote. k is the number of neighbors, independent of the number of classes. A small k is sensitive to noise and a very large k can smooth away useful patterns. In our practice code, scaled inputs and k = 5 gave a good first result.”
+> “KNN looks up the k nearest training examples and predicts using their votes. Small k is sensitive to individual noisy points. Bigger k smooths the vote, but it can miss a small local group.”
+>
+> **Example.** With k = 5, suppose the closest labels are A, A, B, A and B. A wins 3 to 2. With k = 1, the label of one neighbor decides everything.
 
 > [!WARNING]
 > **6. Why standardize SVM and KNN inputs? What about Random Forest?**
 
 > [!TIP] Answer
-> “KNN uses distances, and distance also drives RBF similarity. If one feature is measured in much larger units, it can dominate both. Standardizing puts features on comparable scales. A forest splits features by thresholds, so scaling is generally unnecessary. During CV I fit the scaler inside the pipeline so every fold learns its own statistics.”
+> “I scale SVM and KNN features so differences in units don't dominate distances. A random forest asks threshold questions within individual columns, so it usually doesn't need standardization.”
+>
+> **Example.** Suppose an income column changes by thousands while an age column changes by tens. Raw distance can be mostly about income. A tree rule such as “age ≤ 30” has the same effect after I convert age in years to months and adjust its threshold.
 
 > [!WARNING]
 > **7. What is PCA, and what does keeping 95% of variance mean?**
 
 > [!TIP] Answer
-> “PCA finds orthogonal directions that capture as much variation as possible in the training features. Keeping 95% means retaining enough components to explain at least 95% of that variance. This can remove redundancy and reduce the input size. Low-variance directions can still carry class information, so I check whether accuracy actually improves.”
+> “PCA combines the original columns into new directions that preserve as much spread in the data as possible. With 95% variance, I keep enough directions to explain at least 95% of the training data's spread.”
+>
+> **Example.** Imagine points that form a thin diagonal line on a page. One coordinate along the line describes most of their variation. The small sideways variation could still separate the classes, so I check test performance after PCA.
 
 > [!WARNING]
 > **8. What is the difference between LDA and PCA?**
 
 > [!TIP] Answer
-> “PCA is unsupervised. It keeps directions of high overall variance without using class labels. Linear Discriminant Analysis uses labels and looks for directions where class means are far apart relative to the variation within each class. For c classes, LDA can produce at most c minus one discriminant components. I fit either transformation on training data before transforming the test set.”
+> “PCA looks for where all points spread out the most, without using class labels. Linear Discriminant Analysis uses the labels to find directions that separate classes relative to how spread out each class is.”
+>
+> **Example.** Imagine two long horizontal clouds, one above the other. PCA might choose the horizontal direction because most movement is left to right. LDA can choose the vertical direction because that is what separates the two classes.
 
 > [!WARNING]
 > **9. What are sigmoid and softmax? Where would you use each?**
 
 > [!TIP] Answer
-> “Sigmoid maps one logit to a number between zero and one. One sigmoid output can represent the positive class in a binary task. Separate sigmoids also work for multilabel tasks where several labels can be true. Softmax takes all the class logits together and gives probabilities that sum to one. I use that for mutually exclusive classes, like the ten digits.”
+> “Sigmoid turns a score into a number between 0 and 1. Softmax turns a group of scores into probabilities that add up to 1.”
+>
+> **Example.** For spam versus not spam, one sigmoid can say the spam probability is 0.8. For one digit out of ten, softmax shares 100% across all ten choices. Separate sigmoids make sense for independent labels, such as a photo that can contain both a cat and a dog.
 
 > [!WARNING]
 > **10. What do learning rate, momentum, batch size and epochs mean in an MLP?**
 
 > [!TIP] Answer
-> “The hidden layers learn nonlinear combinations of the features. With SGD, the learning rate sets the size of the weight updates and momentum carries some of the previous update forward. Batch size is how many training examples contribute to one update. An epoch is one pass through the training set, and `max_iter` limits the number of epochs for the stochastic solver.”
+> “Learning rate is the size of a weight update. Momentum carries some of the previous update forward. Batch size is how many examples I use for an update. An epoch is one pass through the training examples.”
+>
+> **Example.** With 100 examples and a batch size of 20, one epoch gives five updates. A huge learning rate can make updates overshoot, like taking steps too big to stop at the bottom of a hill.
 
 > [!WARNING]
 > **11. How does Random Forest improve on a single tree?**
 
 > [!TIP] Answer
-> “A forest trains many trees, typically on different bootstrap samples of the training data. It also considers a random subset of features for each split, which makes the trees less similar. For classification it combines their class probability estimates and picks the highest. Averaging helps reduce the variance of an individual tree.”
+> “A random forest trains a collection of mostly different trees and combines their predictions. The trees see different samples of the rows and consider different subsets of features, so they are less likely to make the same mistakes.”
+>
+> **Example.** If four trees are highly confident a row is class A and one favors B, their average prediction will usually favor A. One unusual tree has less influence than if it made the decision alone.
 
 > [!WARNING]
 > **12. Why compare four train/test splits? What stayed fair across models?**
 
 > [!TIP] Answer
-> “I tried 50:50, 60:40, 70:30 and 80:20 to see how the models respond to different amounts of training data. The models compared on a given split saw the same rows, and stratification kept each class represented. A bigger training set may help the model, while the smaller test set can produce a less stable estimate.”
+> “I compared splits with different amounts of training data. Within each split, every model got the same training and test examples. Stratification kept the class mix roughly the same.”
+>
+> **Example.** With 100 examples, 50:50 gives 50 to train and 50 to test. With 80:20, the model learns from 80, but you'll estimate performance from only 20. One extra mistake then changes accuracy by 5 percentage points.
 
 > [!WARNING]
 > **13. What do ROC and AUC measure? Why use scores instead of predicted labels?**
 
 > [!TIP] Answer
-> “ROC plots true positive rate against false positive rate as I vary the decision threshold. AUC summarizes how well the scores rank positives above negatives. An AUC of roughly 0.5 means chance-level ranking and 1 means perfect ranking. I use decision scores or probabilities because fixed predicted labels give me only one operating point.”
+> “ROC shows the tradeoff between catching positives and raising false alarms as I change the threshold. AUC summarizes how well the model ranks positives above negatives. AUC around 0.5 is chance-level ranking.”
+>
+> **Example.** A spam threshold of 0.9 flags fewer messages than a threshold of 0.3, so it may miss more spam but block fewer legitimate emails. The scores let me try all thresholds. The final spam/not-spam labels show only one threshold's behavior.
 
 > [!WARNING]
 > **14. How did you make a multiclass ROC curve for Wine and Digits?**
 
 > [!TIP] Answer
-> “I put the true labels into one-hot columns in the same order as `model.classes_`, and get one predicted probability per class. For a micro-average ROC, I flatten both arrays and draw one ROC curve from all the class decisions together. A macro AUC instead averages the AUCs of the separate one-vs-rest curves, giving each class equal weight.”
+> “I compare each class with all the others. For micro ROC, I pool all of those class decisions. For macro AUC, I calculate an AUC per class and average them equally.”
+>
+> **Example.** If the actual digit is 7, the 7 column is a positive example and the other nine columns are negatives for that image. I match these columns with the model's probabilities in the same class order before pooling them.
 
 > [!WARNING]
 > **15. How do learning and loss curves help you diagnose overfitting?**
 
 > [!TIP] Answer
-> “A learning curve plots training and validation scores as the number of training examples increases. High training accuracy with much lower validation accuracy suggests overfitting. If both scores are low and close, the model may be underfitting. The MLP also has a loss curve by optimizer iteration. For an SVM or forest I can compare log loss by training set size when probability estimates are available.”
+> “A learning curve compares training and validation performance as I give the model more training examples. An MLP loss curve can show how its errors change as the optimizer updates the weights.”
+>
+> **Example.** If the model gets 99% on training and 78% on validation, it may be memorizing. If both stay around 65%, it may need a better representation or more capacity. With an MLP, falling training loss and rising validation loss is another sign to watch for.
 
 > [!WARNING]
 > **16. How do you choose model settings without overfitting the test set?**
 
 > [!TIP] Answer
-> “I start with a reasonable setting, like a standardized RBF SVM with `C=2` and `gamma="scale"`, or KNN with five neighbors. If I compare settings, I use validation data or cross-validation within the training set. Once I choose, I refit on the training data and score the held-out test set. A high score belongs to that dataset and split.”
+> “I try settings on validation data or on folds within the training set. Once I've picked a setting, I train again and evaluate on the test set.”
+>
+> **Example.** If I want to try k = 3, 5 and 7 for KNN, I compare their validation results. Looking at all three test results and reporting only the winner would make the test set part of my selection process.
 
 ## Assignment 3 — HMM, CNN and RNN
 
@@ -198,91 +256,121 @@ Use these as spoken answers. Start with the first sentence, then explain how it 
 > **1. What is a Hidden Markov Model? What are its three sets of probabilities?**
 
 > [!TIP] Answer
-> “An HMM models observations generated by a sequence of hidden states. The initial probabilities tell me where the sequence can start. The transition matrix gives the chance of the next state given the current state. The emission distribution tells me how likely an observation is in a given state.”
+> “An HMM describes a system where I see clues but can't directly see the state that created them. It has probabilities for the starting state, for moving between states, and for each state producing an observation.”
+>
+> **Example.** Imagine I can see whether people carry umbrellas but can't see the sky. Rainy and dry are hidden states. Weather changing from one day to the next is a transition. Seeing an umbrella on a rainy day is an emission.
 
 > [!WARNING]
 > **2. What is the difference between GaussianHMM and MultinomialHMM?**
 
 > [!TIP] Answer
-> “They use the same idea of hidden states and transitions. The difference is what each state can emit. GaussianHMM models continuous numeric vectors with a Gaussian mean and covariance per state. MultinomialHMM expects a vector of nonnegative integer counts. In our experiment each step had one symbol, so we represented it as a one-hot count vector with one trial.”
+> “The two HMMs work the same way when they move between hidden states. What differs is the observations they expect. Gaussian HMM expects continuous numbers. Multinomial HMM expects counts of symbols.”
+>
+> **Example.** A Gaussian state can produce a temperature like 23.6°C. A Multinomial state could emit a count vector like `[0, 1, 0]`, meaning I saw one occurrence of the second symbol and zero of the others.
 
 > [!WARNING]
 > **3. How do you turn continuous features into observations for a MultinomialHMM?**
 
 > [!TIP] Answer
-> “I learn quantile boundaries on the training set and use them to put each reading into a bin. The report version combines the column index with the bin index, so bin 2 for feature 0 is a different symbol from bin 2 for feature 1. I then one-hot encode that symbol and use the same training boundaries on the test data.”
+> “I use the training data to learn bin boundaries. I turn each continuous number into a bin, give that bin a symbol and convert the symbol to a count vector.”
+>
+> **Example.** If 0.8 falls in the high bin, and the symbols are low, middle and high, the count vector is `[0, 0, 1]`. The assignment report gives each feature its own set of symbols, so “high for feature A” differs from “high for feature B.”
 
 > [!WARNING]
 > **4. How can HMMs solve classification? Are the hidden states the class labels?**
 
 > [!TIP] Answer
-> “I fit one HMM on the sequences belonging to each class. When a test sequence arrives, I calculate its log-likelihood under every class model and add the log class prior in the report setup. Then I choose the class with the highest score. Each class model has its own hidden states, so their indices describe internal sequence patterns.”
+> “I train one HMM per class and ask each model how likely the new sequence is. In our report I also adjust for how common each class was in training. I pick whichever class model gives the higher combined score.”
+>
+> **Example.** If the score is −8 for good radar returns and −13 for bad returns, I predict good. The states inside either model describe patterns within its sequences. A state number like 1 has no fixed class meaning.
 
 > [!WARNING]
 > **5. Why supply `lengths` to the HMM, and why does feature order matter?**
 
 > [!TIP] Answer
-> “The library receives the observations stacked together. Lengths tell it where one sample stops and the next begins, so transitions are estimated within each sequence. The report grouped Ionosphere into 17 radar pairs and breast cancer into three groups of ten measurements for Gaussian emissions. The breast cancer order is a modeling choice for tabular data. Changing it can change the estimated transitions and predictions.”
+> “`lengths` tells the library where each sequence ends after I stack them into one array. Feature order matters because an HMM learns what tends to follow what.”
+>
+> **Example.** If I stack two records that each have three steps, I supply `[3, 3]`. Otherwise the model may learn a transition from the last step of one person to the first step of the next. Reordering the columns within a person also changes the sequence it sees.
 
 > [!WARNING]
 > **6. What do `n_components`, `covariance_type` and `n_iter` control?**
 
 > [!TIP] Answer
-> “`n_components` is the number of hidden states per model. In a Gaussian HMM, diagonal covariance estimates feature variances separately within each state. Tied covariance shares one covariance matrix across states. `n_iter` caps EM training iterations. I use training-side validation to select capacity because a better training likelihood can still generalize worse.”
+> “`n_components` is how many hidden states I allow. Diagonal covariance lets each state learn a separate spread for each feature and treats feature correlations as zero within that state. Tied covariance means all states share one covariance matrix. `n_iter` limits the number of training rounds.”
+>
+> **Example.** A weather model with two states could describe dry and rainy periods. Adding a third state lets it learn another pattern, such as a cloudy period, but it can also fit quirks of the training data.
 
 > [!WARNING]
 > **7. How do you compute ROC/AUC for the two HMM classes?**
 
 > [!TIP] Answer
-> “I take the class-1 log score minus the class-0 log score. If I am using class priors, both scores already include them. A larger difference means stronger evidence for class 1. Equivalently, I can use the class-1 softmax score for ranking. ROC then sweeps a threshold over that score.”
+> “I score every sequence with both class models and subtract the class-0 score from the class-1 score. Higher means more evidence for class 1. ROC shows what happens when I change the threshold on that difference.”
+>
+> **Example.** If class 1 scores −8 and class 0 scores −13, the difference is +5. Another sample with a difference of −2 looks less like class 1. If I already added class priors, I keep them in both scores.
 
 > [!WARNING]
 > **8. What is the difference between the forward algorithm, Viterbi and Baum–Welch?**
 
 > [!TIP] Answer
-> “The forward algorithm sums over possible hidden paths to score how likely an observed sequence is. Viterbi finds the single most likely hidden-state path. Baum–Welch is the EM training procedure that estimates the model's transition and emission parameters. For classifying with one HMM per class, I need each model's sequence likelihood.”
+> “Forward answers how likely the clues are overall. Viterbi finds the single most likely sequence of hidden states. Baum–Welch learns the model parameters from observations.”
+>
+> **Example.** With three days of umbrella sightings, forward adds up the likelihood from all possible weather sequences. Viterbi might return rainy, rainy, dry as the best one. Baum–Welch would use many such sightings to estimate things like how often one rainy day follows another.
 
 > [!WARNING]
 > **9. How do you interpret HMM training and learning curves?**
 
 > [!TIP] Answer
-> “The EM curve shows how the class model's likelihood changes with iterations, or I can plot the negative log-likelihood per observation as a loss. A plateau tells me training is making little further progress. The learning curve varies the amount of training data and evaluates on a fixed inner validation set. That's what I use to see whether adding data helps prediction.”
+> “The training curve shows how well the HMM fits its training sequences as EM runs. The learning curve shows how well it predicts on validation data when I change the amount of training data.”
+>
+> **Example.** If the negative log-likelihood stops falling after 15 iterations, training has mostly settled. If validation F1 rises from 0.75 to 0.85 when I double the training data, more examples are helping even if every run converges.
 
 > [!WARNING]
 > **10. What is a CNN, and what are convolution, pooling and ReLU doing?**
 
 > [!TIP] Answer
-> “A CNN applies a small learned filter across different positions of an image. Early filters can learn local patterns like edges. ReLU adds nonlinearity by keeping positive activations and setting negatives to zero. Pooling reduces the feature map size, and the final classifier uses the extracted features to score each class.”
+> “A CNN slides small learned filters over an image to pick up local patterns. ReLU keeps positive signals and sets negatives to zero. Pooling shrinks the feature map while keeping a summary of what was detected.”
+>
+> **Example.** A filter can react to a vertical edge wherever it appears. A 2×2 max pool takes the largest response from four neighboring spots, keeping a strong edge signal while making the next layer smaller.
 
 > [!WARNING]
 > **11. What is an RNN? How does it read an image, and why use LSTM?**
 
 > [!TIP] Answer
-> “An RNN processes a sequence one step at a time while carrying a hidden state forward. For the row-sequence image model, a step is one image row. A 32×32 RGB image becomes 32 steps of 96 pixel values. LSTM uses gates to control what information to keep or forget, which helps it carry useful information across more steps.”
+> “An RNN reads one step at a time and carries information forward in a hidden state. In the image version, each step is a row of pixels. An LSTM adds gates so it can keep useful information for longer.”
+>
+> **Example.** It can see the top curve of a handwritten digit in one row and keep that clue while it reads lower rows. For a 32×32 RGB image there are 32 steps, each with 32 pixels times 3 color values, so 96 values per step.
 
 > [!WARNING]
 > **12. How do VGG-16, AlexNet and GoogLeNet differ from the compact CNN?**
 
 > [!TIP] Answer
-> “VGG-16 stacks many small 3×3 convolutions in blocks. AlexNet uses a staged stack of convolutions and a dense classifier, with its early layers adapted for our small images. GoogLeNet uses Inception blocks, where parallel branches extract patterns at different scales and concatenate the results. The compact CNN uses fewer layers, so it trains more quickly for a lab baseline.”
+> “VGG-16 goes deep by stacking many small filters. AlexNet uses several convolution stages followed by dense layers, with the early stages adapted to our small images. GoogLeNet looks at several filter sizes in parallel inside an Inception block. Our compact CNN has fewer layers.”
+>
+> **Example.** Think of recognizing a face. A small filter can see an edge, and stacked small filters can build bigger shapes from those edges. Inception can look for a fine edge and a larger pattern at the same stage.
 
 > [!WARNING]
 > **13. Why use softmax and sparse categorical cross-entropy for MNIST?**
 
 > [!TIP] Answer
-> “Each image belongs to exactly one digit class, so softmax produces ten scores that sum to one. My labels are integers from zero to nine, which is what sparse categorical cross-entropy expects. The loss gets larger when the model gives the true digit a low probability. For independent yes-or-no labels I would use separate sigmoids with binary cross-entropy.”
+> “An MNIST image has one correct digit, so softmax gives ten probabilities that add up to one. Sparse categorical cross-entropy uses the digit's integer label and penalizes the model for giving the true digit a low probability.”
+>
+> **Example.** For a picture of 7, the target is just the integer `7`. Assigning it probability 0.9 gives a much smaller loss than assigning it 0.1. Sparse means I can pass the integer without making a ten-element one-hot vector.
 
 > [!WARNING]
 > **14. How did you prepare and split MNIST and CIFAR-10?**
 
 > [!TIP] Answer
-> “MNIST is grayscale and CIFAR-10 is RGB. In the compact Keras comparison I pad MNIST to 32×32 and repeat its channel to share the RGB input shape. Both sets of pixels are scaled to 0–1. For the assignment split study I pooled and made fresh stratified splits, then took validation rows from training. I report those as custom splits because the official dataset holdouts are a separate benchmark protocol.”
+> “MNIST images are grayscale and CIFAR-10 images already have red, green and blue channels. In the compact comparison I give both the same shape and scale the pixel values to 0–1. I keep validation rows separate from both fitting and final testing.”
+>
+> **Example.** For MNIST I pad 28×28 images to 32×32 and copy the grayscale channel three times. A pixel of 255 becomes 1. The assignment pooled the images and used fresh stratified splits, so those scores refer to the custom holdouts.
 
 > [!WARNING]
 > **15. What do the epoch curves, confusion matrix and ROC tell you for a CNN or RNN?**
 
 > [!TIP] Answer
-> “I look at training and validation curves to see whether generalization keeps improving as the network trains. If training loss falls and validation loss rises, I would consider stopping sooner. The confusion matrix shows which classes are mixed up. The one-vs-rest ROC curves tell me how well each class's probability separates that class from the rest, and macro AUC averages those class scores.”
+> “I use epoch curves to check the model while it trains, the confusion matrix to see its specific mistakes, and ROC to check how well its scores separate a class from the rest.”
+>
+> **Example.** If training keeps improving but validation loss rises, I may be overfitting. A confusion matrix might show 5 often mistaken for 3. A one-vs-rest ROC asks how well the model ranks actual 5s above all non-5s.
 
 ## Assignment 4 — Clustering
 
@@ -290,106 +378,146 @@ Use these as spoken answers. Start with the first sentence, then explain how it 
 > **1. What are the main types of clustering algorithms?**
 
 > [!TIP] Answer
-> “I group them by how they define a cluster. Partition methods like K-means and K-medoids assign each point to one of k groups. Hierarchical methods repeatedly merge or split groups and show this in a dendrogram. Density methods like DBSCAN and OPTICS look for connected regions with enough nearby points and can leave isolated points as noise.”
+> “Partition methods such as K-means and K-medoids divide points into groups around centers. Hierarchical methods build a tree of groups. Density methods look for crowded regions and can leave isolated points as noise.”
+>
+> **Example.** For customers, K-means could give me four groups around four centers. A hierarchy could show two small groups joining into a larger one. DBSCAN could group busy patches on a map and leave a customer far from everyone else unassigned.
 
 > [!WARNING]
 > **2. How does K-means work? What does it minimize?**
 
 > [!TIP] Answer
-> “I start with k centroids. I assign each point to its closest centroid, then replace each centroid with the mean of all points assigned to it. I repeat those two steps until the assignments or centers stabilize. The objective is the sum of squared distances from the points to their assigned centroids, also called inertia or within-cluster SSE.”
+> “I choose k starting centers and put each point with its nearest center. I move each center to the mean of its group and repeat. K-means tries to keep the sum of squared distances to the centers small.”
+>
+> **Example.** With points 1, 2, 9 and 10, and starting centers 1 and 10, the first groups are {1, 2} and {9, 10}. Updating the means moves the centers to 1.5 and 9.5. Those centers fit the points more closely.
 
 > [!WARNING]
 > **3. What is K-means++? How is it different from ordinary K-means?**
 
 > [!TIP] Answer
-> “K-means++ changes only how I pick the initial centers. After the first center, it favors points whose squared distance to their closest existing center is large, so the seeds usually start spread out. The assignment and mean-update steps are the same. If I use multiple initializations, I keep the run with the smallest inertia for that k.”
+> “K-means++ is K-means with a different way to start. It takes the first center at random. It then gives a higher chance to points farther from the centers it already chose. After that, assignments and mean updates work the same way.”
+>
+> **Example.** If one center is 2 and the remaining candidates are 3 and 10, their squared distances from 2 are 1 and 64. The point 10 is much more likely to become the next center, helping the starting centers spread out.
 
 > [!WARNING]
 > **4. How would you choose k, and what is the elbow method?**
 
 > [!TIP] Answer
-> “I try a small range of k values and plot the inertia for each. Inertia tends to fall as k increases because the centers can fit smaller groups. The elbow is where adding another cluster stops reducing inertia by much. I can also check silhouette and whether the groups make sense for the problem, especially when the elbow is unclear.”
+> “I run K-means with several values of k and plot inertia, the total squared distance from points to their assigned centers. I look for the bend where adding another group starts helping much less.”
+>
+> **Example.** If inertia for k = 1, 2, 3 and 4 is 1000, 550, 280 and 250, I'd pick k = 3. The drop to 3 is large and adding the fourth barely helps. If there's no clear bend, I also check silhouette and whether the groups make sense.
 
 > [!WARNING]
 > **5. What is the full form of DBSCAN, and how does it work?**
 
 > [!TIP] Answer
-> “DBSCAN stands for **Density-Based Spatial Clustering of Applications with Noise**. It looks for connected dense regions. A point is a core point if its `eps` neighborhood contains at least `min_samples` points, including itself. Connected core points form a cluster, nearby non-core points can join as border points, and unassigned points get the noise label `-1`.”
+> “DBSCAN stands for **Density-Based Spatial Clustering of Applications with Noise**. It connects nearby points in crowded regions. A core point has enough neighbors inside its radius, counting itself. Border points can join a core point's group. Anything left over is noise, with label `-1`.”
+>
+> **Example.** Imagine dots marking people standing on a field. With `min_samples=5`, a person with four others inside the chosen radius is a core point. Connected core points form a group. A lone person far away becomes noise.
 
 > [!WARNING]
 > **6. What happens if `eps` or `min_samples` changes?**
 
 > [!TIP] Answer
-> “`eps` is the neighborhood radius. If it's too small, many points become noise or split into small groups. If it's too large, separate groups can connect. Increasing `min_samples` makes the density requirement stricter. I scale the input features first, then look at the cluster count and noise fraction along with the scores.”
+> “`eps` is how far I look around a point. `min_samples` is how many points I need to call that area crowded. Raising `min_samples` makes the density requirement stricter.”
+>
+> **Example.** On a map, a tiny radius can make everyone look isolated. A very large radius can join two separate crowds into one. With the same radius, raising the minimum from 3 to 8 can turn small crowds into noise.
 
 > [!WARNING]
 > **7. When would you choose K-means versus DBSCAN?**
 
 > [!TIP] Answer
-> “I use K-means when I can choose k and expect compact groups around centers. It assigns every point, so outliers can pull the centroids. DBSCAN does not require k, can find irregular shapes and can mark outliers as noise. I need to choose a meaningful density radius, and a single radius can struggle if some groups are much denser than others.”
+> “I use K-means for compact groups when I can choose k. I use DBSCAN for irregular shapes or when I want isolated points to be flagged as noise.”
+>
+> **Example.** Two round blobs suit K-means. Two curved moons fit DBSCAN better if both have similar density and a clear gap. A point far away still gets assigned somewhere in K-means, but DBSCAN can mark it `-1`.
 
 > [!WARNING]
 > **8. What is a dendrogram? How does Ward linkage build it?**
 
 > [!TIP] Answer
-> “A dendrogram is a tree diagram of hierarchical merges. Agglomerative clustering starts with each point in its own group. Ward linkage merges the pair that causes the smallest increase in within-cluster squared error. The height of each join shows the linkage distance. I cut the tree at a height to turn it into cluster labels, then score those labels.”
+> “A dendrogram shows the order in which clusters join. Ward tries every pair at the current step and picks the merge that adds the least squared distance from points to their group means.”
+>
+> **Example.** Take {1, 3} and {5}. Before the merge their total squared error is 2. After the merge the mean is 3, giving squared error 8, so the merge costs 6 extra. Ward compares that increase against other pairs. Cutting the dendrogram gives the final groups.
 
 > [!WARNING]
-> **9. What is the difference between a centroid and a medoid?**
+> **9. How do K-medoids and PAM work? How does a medoid differ from a centroid?**
 
 > [!TIP] Answer
-> “A centroid is the mean of a group's coordinates and can lie somewhere no observation exists. A medoid is an actual observation chosen to be central, usually by minimizing its total distance to the other members. Our K-medoids implementation updates the medoid within each current group. Classical PAM can also evaluate a swap with any non-medoid across the partition.”
+> “K-medoids forms k groups around actual data points called medoids. Each point goes to its closest medoid. K-means uses an average as the center, which can fall between data points. PAM stands for **Partitioning Around Medoids**. PAM picks starting medoids in its BUILD step. Then it takes the best swap where replacing one medoid with an unselected point lowers the total distance to the nearest medoids. It stops when no single swap helps.”
+>
+> **Example.** In {0, 1, 2, 5, 6, 11}, start with medoids 2 and 11. The point 6 currently belongs to the group with center 2. Our assignment code can only choose a new center from each current group, so the group {11} keeps 11. PAM can try replacing 11 with 6 anyway and reassign all the points. The total distance to the nearest center drops from 10 to 9.
+>
+> **How to pick one medoid.** In {1, 3, 9}, using 1 gives total distance 10, using 3 gives 8, and using 9 gives 14. So 3 is the medoid. The mean is about 4.33.
+>
+> [PAM reference](https://stat.ethz.ch/R-manual/R-devel/library/cluster/html/pam.html)
 
 > [!WARNING]
 > **10. How do Bisecting K-means and OPTICS differ from their related methods?**
 
 > [!TIP] Answer
-> “Bisecting K-means starts with all points in one cluster and repeatedly uses a two-way K-means split until it reaches k clusters. OPTICS is closer to DBSCAN. It orders points using density reachability, so I can examine cluster structure across density levels. The assignment used DBSCAN-style extraction from that ordering.”
+> “Bisecting K-means starts with one large group and repeatedly splits a group in two. OPTICS looks for density structure like DBSCAN and orders points so I can see clusters that form at different density levels.”
+>
+> **Example.** If I need three groups, bisecting starts with all points, splits into two, then splits one of those groups again. If a map has a crowded city and a more spread-out town, OPTICS shows how densely connected each area is.
 
 > [!WARNING]
 > **11. If you were asked for any two clustering performance metrics, which would you explain?**
 
 > [!TIP] Answer
-> “I would pick **silhouette** and **Calinski–Harabasz**. Silhouette tells me whether points are closer to their own group than the nearest alternative. CH compares how far apart the group centers are with how spread out the groups are, taking the sample and cluster counts into account. Higher is better for both. If asked for Davies–Bouldin instead, lower is better.”
+> “I'd choose silhouette and Calinski–Harabasz. Silhouette asks whether a point fits its own group better than the nearest other group. CH asks whether groups are far apart compared with how spread out they are. Higher is better for both.”
+>
+> **Example.** Two tight groups with a big gap will usually do better on both than overlapping groups. If asked for Davies–Bouldin instead, I would look for a smaller value.
 
 > [!WARNING]
 > **12. What does the silhouette score tell you?**
 
 > [!TIP] Answer
-> “For each point, I compare its average distance to its own cluster with the smallest average distance to another cluster. Near +1 means the point fits its group well. Near zero means it sits between groups. A negative value means it is closer on average to another group. The overall silhouette is the mean of those point scores.”
+> “Silhouette checks how well each point fits its assigned cluster. Near +1 means it fits well, near 0 means it is near a boundary, and a negative value means another cluster is closer on average.”
+>
+> **Example.** If my average distance to my own group is 2 and the nearest other group is 8 away on average, the score is `(8 − 2) / 8 = 0.75`. The reported silhouette score averages this over all points.
 
 > [!WARNING]
 > **13. What does the Calinski–Harabasz index measure?**
 
 > [!TIP] Answer
-> “CH compares **between-cluster dispersion** with **within-cluster dispersion**, adjusted for the number of clusters and samples. A higher score means the cluster centers are farther apart relative to the spread inside the clusters. I compare scores on the same features and rows, because changing the scaling or which rows are included can change the result.”
+> “Calinski–Harabasz, or CH, compares the spread between groups with the spread within groups. Higher is better. It also adjusts for how many groups and points there are.”
+>
+> **Example.** Suppose two groups each cover a small patch of the map. Moving the patches farther apart while keeping each patch the same size makes their CH score go up. I compare runs on the same scaled data and scored rows.
 
 > [!WARNING]
 > **14. What does the Davies–Bouldin index measure?**
 
 > [!TIP] Answer
-> “For each cluster, Davies–Bouldin finds the other cluster that looks most similar to it based on their within-cluster spread and the distance between their centers. It averages those worst comparisons. Lower is better because it means the groups are tight compared with how far apart their centers are.”
+> “Davies–Bouldin, or DB, checks each group's hardest neighbor. A group is harder to distinguish from its neighbor if both are wide or their centers are close. The score averages those hardest comparisons, so lower is better.”
+>
+> **Example.** Two small, far-apart groups are easy to tell apart and give a lower DB score. Two wide, overlapping groups are harder to tell apart and give a higher one.
 
 > [!WARNING]
 > **15. When can these internal metrics be undefined or misleading?**
 
 > [!TIP] Answer
-> “I need at least two scored groups and fewer groups than scored points. If DBSCAN gives me all noise or just one cluster after I remove noise, these indices are undefined for that result. I also state how many points were excluded. A high score calculated on a small non-noise subset tells me about those points only. Metrics based on compactness or centroids can also favor rounder groups.”
+> “These scores need at least two groups and fewer groups than points. For DBSCAN I say whether I included or removed noise and how many points I actually scored.”
+>
+> **Example.** If DBSCAN leaves one cluster after I remove noise, silhouette is undefined. If it leaves only 10 of 100 points in two tiny, clear groups, a high score describes those 10 points. It tells me little about the other 90.
 
 > [!WARNING]
 > **16. What is the difference between internal and external clustering metrics?**
 
 > [!TIP] Answer
-> “Internal scores such as silhouette, CH and Davies–Bouldin use the features and cluster assignments. External scores such as Rand and Adjusted Rand compare the clusters with known labels by looking at pairs of points. Mutual information measures how much the two sets of labels tell me about each other. ARI and adjusted MI account for chance agreement, while normalized MI rescales MI.”
+> “Internal metrics use the data and the groups I found. External metrics compare my groups with a known set of labels. Rand scores look at pairs of points, and adjusted Rand accounts for agreement expected by chance.”
+>
+> **Example.** I can calculate silhouette even without knowing the species of the flowers. If I do know the species, ARI asks whether pairs that share a species tend to end up in the same cluster. Mutual information measures how much knowing the cluster tells me about the original label. Adjusted MI accounts for chance, while normalized MI puts the score on a common scale.
 
 > [!WARNING]
 > **17. Why is ordinary accuracy misleading for clustering? What is mapped accuracy?**
 
 > [!TIP] Answer
-> “Cluster IDs are arbitrary. Two identical partitions could call the same groups 0 and 1 in opposite orders. To report mapped accuracy, I build the cluster-versus-class count table and find the one-to-one pairing that matches the most rows. The known classes are used after fitting to choose that pairing. ARI already ignores arbitrary label numbers.”
+> “Cluster numbers are just names. If I calculate ordinary accuracy, the names alone can make a perfect grouping look wrong. Mapped accuracy matches each cluster to a class so the total number of correct matches is as large as possible.”
+>
+> **Example.** Suppose all red points are in cluster 1 and all blue points are in cluster 0. The true labels happen to use 0 for red and 1 for blue. Raw accuracy is zero, but after matching the two labels correctly it's 100%. ARI already treats those two partitions as identical.
 
 > [!WARNING]
 > **18. What do SSE and SSB mean? Why scale features before clustering?**
 
 > [!TIP] Answer
-> “SSE measures cohesion by summing squared distances from points to their group means. SSB measures separation by summing the squared distances from group means to the overall mean, weighted by group size. The two sum to the total squared spread when computed on the same rows and partition. I scale features so a large-unit variable does not dominate the distances and squared sums.”
+> “SSE measures how spread out points are inside their groups. SSB measures how much the group centers differ from the overall center, weighted by each group's size. I scale features so bigger units don't dominate those distances.”
+>
+> **Example.** For {1, 3} and {9, 11}, the means are 2 and 10. The error inside both groups totals 4, so SSE is 4. The overall mean is 6. The two groups are each 4 away from 6 and each have two points, so SSB is 64.

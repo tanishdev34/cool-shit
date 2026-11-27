@@ -78,7 +78,11 @@ Begins with one cluster and repeatedly splits a cluster in two. `KMeans(init="k-
 
 ### K-medoids / PAM
 
-A medoid is an **actual data point**. The assignment uses the K-medoids function in section 6, which needs only packages already used above. Run its definition, then use `labels = pam(X_scaled, 3)` in place of `model.fit_predict(...)`. This updates medoids within their assigned clusters. Classical PAM evaluates swaps across the whole dataset.
+A **medoid** is an actual example chosen to represent its group. For the points `1, 3, 9`, the medoid is `3` because it has the smallest total distance to the others. The centroid is their average, about `4.33`.
+
+K-medoids assigns each point to its closest medoid. The function in section 6 updates each group's representative using candidates from that group. In classical **PAM** (Partitioning Around Medoids), a swap can replace a center with any point that is currently unselected. PAM reassigns all points for the trial and keeps a swap if it lowers the total distance. See the worked example in [[ML Viva Questions#Assignment 4 — Clustering|Clustering viva Q9]]. [PAM reference](https://stat.ethz.ch/R-manual/R-devel/library/cluster/html/pam.html)
+
+To use your submitted function, run its definition in section 6, then replace `model.fit_predict(...)` with `labels = pam(X_scaled, 3)`.
 
 ## 3. Dendrogram
 
